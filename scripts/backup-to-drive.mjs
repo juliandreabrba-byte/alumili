@@ -18,21 +18,19 @@ const pageSize = 1000;
 const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
 const projectRef = new URL(supabaseUrl).hostname.split(".")[0];
 
-// Tables verified in drizzle/migrations/0000_alumili_warehouse.sql.
+// Operational tables verified in drizzle/migrations/0000_alumili_warehouse.sql.
+// Auth-linked profiles, roles and manager invitation emails are deliberately excluded.
 const tables = [
-  "manager_invitation",
-  "user_roles",
-  "profiles",
+  "materials",
+  "movements",
+  "replenishments",
+  "events",
   "categories",
   "units",
   "suppliers",
-  "materials",
-  "replenishments",
-  "movements",
   "entries",
   "exits",
   "adjustments",
-  "events",
 ];
 
 const categories = {
@@ -40,7 +38,7 @@ const categories = {
   "Movimentações": ["movements", "entries", "exits", "adjustments"],
   "Reposições": ["replenishments"],
   "Agenda": ["events"],
-  "Cadastros": ["manager_invitation", "user_roles", "profiles", "categories", "units", "suppliers"],
+  "Cadastros": ["categories", "units", "suppliers"],
 };
 
 async function readTable(table) {
