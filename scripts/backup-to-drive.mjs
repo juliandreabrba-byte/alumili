@@ -18,17 +18,21 @@ const pageSize = 1000;
 const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
 const projectRef = new URL(supabaseUrl).hostname.split(".")[0];
 
+// Tables verified in drizzle/migrations/0000_alumili_warehouse.sql.
 const tables = [
-  "materials",
-  "movements",
-  "replenishments",
-  "events",
+  "manager_invitation",
+  "user_roles",
+  "profiles",
   "categories",
   "units",
   "suppliers",
+  "materials",
+  "replenishments",
+  "movements",
   "entries",
   "exits",
   "adjustments",
+  "events",
 ];
 
 const categories = {
@@ -36,7 +40,7 @@ const categories = {
   "Movimentações": ["movements", "entries", "exits", "adjustments"],
   "Reposições": ["replenishments"],
   "Agenda": ["events"],
-  "Cadastros": ["categories", "units", "suppliers"],
+  "Cadastros": ["manager_invitation", "user_roles", "profiles", "categories", "units", "suppliers"],
 };
 
 async function readTable(table) {
@@ -47,7 +51,8 @@ async function readTable(table) {
       {
         headers: {
           apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
+          // New Supabase sb_secret_ keys are API keys, not JWT bearer tokens.
+          ...(serviceKey.startsWith("sb_") ? {} : { Authorization: `Bearer ${serviceKey}` }),
           Range: `${offset}-${offset + pageSize - 1}`,
           "Range-Unit": "items",
         },
