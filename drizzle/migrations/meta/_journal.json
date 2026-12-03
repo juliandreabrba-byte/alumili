@@ -8,6 +8,13 @@
       "when": 1796144761014,
       "tag": "0000_alumili_warehouse",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796296814877,
+      "tag": "0001_private_warehouse_live_updates",
+      "breakpoints": true
     }
   ]
 }

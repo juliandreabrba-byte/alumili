@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,14 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Application architecture
+
+- Keep public authentication pages at the top level and all warehouse content under the client-only authenticated layout; database authorization remains the security boundary.
+- Use atomic database RPCs for material balances, immutable movements and receiving replenishments; direct browser balance edits are forbidden to prevent concurrent-write inconsistencies.
+- Keep warehouse domain rules, queries, forms and views in `src/features/warehouse`, with shared navigation in the root shell, so every screen uses the same data and design system.
+- Use a protected singleton manager role independent of editable profiles and disable public signup; only the explicitly authorized identity may access warehouse data.
+- Export Excel and PDF in the browser with dynamically imported libraries to keep export dependencies out of the server runtime.
+- Use private, data-free per-manager broadcast doorbells and debounce query invalidation; this updates deleted calendar events without exposing row changes or subscribing to every table.

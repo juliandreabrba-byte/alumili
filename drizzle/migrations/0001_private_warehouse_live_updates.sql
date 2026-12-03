@@ -1,0 +1,6 @@
+CREATE FUNCTION public.warehouse_doorbell() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ DECLARE uid uuid; BEGIN SELECT user_id INTO uid FROM public.user_roles LIMIT 1; IF uid IS NOT NULL THEN PERFORM realtime.send('{}'::jsonb,'warehouse-refresh','warehouse-'||uid::text,true); END IF; RETURN NULL; END $$;
+CREATE TRIGGER warehouse_materials_changed AFTER INSERT OR UPDATE OR DELETE ON public.materials FOR EACH STATEMENT EXECUTE FUNCTION public.warehouse_doorbell();
+CREATE TRIGGER warehouse_movements_changed AFTER INSERT ON public.movements FOR EACH STATEMENT EXECUTE FUNCTION public.warehouse_doorbell();
+CREATE TRIGGER warehouse_replenishments_changed AFTER INSERT OR UPDATE ON public.replenishments FOR EACH STATEMENT EXECUTE FUNCTION public.warehouse_doorbell();
+CREATE TRIGGER warehouse_events_changed AFTER INSERT OR UPDATE OR DELETE ON public.events FOR EACH STATEMENT EXECUTE FUNCTION public.warehouse_doorbell();
+CREATE POLICY warehouse_private_updates ON realtime.messages FOR SELECT TO authenticated USING(realtime.topic()='warehouse-'||auth.uid()::text AND public.is_manager());
